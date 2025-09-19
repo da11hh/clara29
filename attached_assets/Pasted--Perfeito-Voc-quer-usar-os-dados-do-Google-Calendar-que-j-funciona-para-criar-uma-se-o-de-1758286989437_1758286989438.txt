@@ -1,0 +1,286 @@
+**Perfeito!** Você quer usar os dados do Google Calendar que **já funciona** para criar uma seção de "Reuniões" com design bonito e botões do Google Meet. Vou criar um prompt detalhado:
+
+---
+
+## **🎯 PROMPT DETALHADO PARA O REPLIT**
+
+**OBJETIVO:** Criar seção "Calendário de Reuniões" com design bonito usando dados do Google Calendar que já funciona
+
+**PROBLEMA ATUAL:** 
+- Seção "Calendário de Reuniões" mostra erro
+- Seção "Calendário Completo" funciona perfeitamente
+- Queremos usar os dados que funcionam para criar interface bonita
+
+**SOLUÇÃO NECESSÁRIA:**
+
+### **1. EXTRAIR DADOS DO GOOGLE CALENDAR FUNCIONANDO**
+
+```javascript
+// Usar a mesma API/fonte que alimenta o "Calendário Completo"
+// Extrair eventos com estas informações:
+- Título da reunião
+- Data e horário
+- Link do Google Meet (se existir)
+- Participantes
+- Descrição
+```
+
+### **2. CRIAR NOVA INTERFACE "CALENDÁRIO DE REUNIÕES"**
+
+**Design necessário:**
+
+```javascript
+// Cada evento deve ter:
+const EventCard = ({ event }) => (
+  <div className="reunion-card">
+    {/* Cabeçalho */}
+    <div className="reunion-header">
+      <h3 className="reunion-title">{event.title}</h3>
+      <span className="reunion-status">🟢 Ativo</span>
+    </div>
+    
+    {/* Horário */}
+    <div className="reunion-time">
+      <span className="reunion-date">📅 {formatDate(event.start)}</span>
+      <span className="reunion-hour">⏰ {formatTime(event.start)} - {formatTime(event.end)}</span>
+    </div>
+    
+    {/* Participantes */}
+    <div className="reunion-participants">
+      <span>👥 {event.attendees?.length || 1} participantes</span>
+    </div>
+    
+    {/* Botão Google Meet */}
+    <div className="reunion-actions">
+      {event.meetLink ? (
+        <button 
+          onClick={() => openGoogleMeet(event.meetLink)}
+          className="meet-btn meet-join"
+        >
+          📹 Entrar na Reunião
+        </button>
+      ) : (
+        <button 
+          onClick={() => createNewMeet(event.title)}
+          className="meet-btn meet-create"
+        >
+          ➕ Criar Google Meet
+        </button>
+      )}
+    </div>
+    
+    {/* Informações extras */}
+    {event.description && (
+      <div className="reunion-description">
+        <p>{event.description}</p>
+      </div>
+    )}
+  </div>
+);
+```
+
+### **3. FUNÇÕES NECESSÁRIAS**
+
+```javascript
+// Função para abrir Google Meet
+const openGoogleMeet = (meetLink) => {
+  window.open(meetLink, '_blank');
+};
+
+// Função para criar nova reunião
+const createNewMeet = (eventTitle) => {
+  const meetUrl = `https://meet.google.com/new?title=${encodeURIComponent(eventTitle)}`;
+  window.open(meetUrl, '_blank');
+};
+
+// Função para formatar data
+const formatDate = (dateString) => {
+  return new Date(dateString).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+};
+
+// Função para formatar hora
+const formatTime = (dateString) => {
+  return new Date(dateString).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+};
+```
+
+### **4. CSS PARA DESIGN BONITO**
+
+```css
+.reunion-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 16px 0;
+  color: white;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.reunion-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.reunion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.reunion-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.reunion-status {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.reunion-time {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.reunion-date, .reunion-hour {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.reunion-participants {
+  margin-bottom: 20px;
+  opacity: 0.9;
+}
+
+.meet-btn {
+  width: 100%;
+  padding: 16px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 12px;
+}
+
+.meet-join {
+  background: #4caf50;
+  color: white;
+}
+
+.meet-join:hover {
+  background: #45a049;
+  transform: scale(1.02);
+}
+
+.meet-create {
+  background: #2196f3;
+  color: white;
+}
+
+.meet-create:hover {
+  background: #1976d2;
+  transform: scale(1.02);
+}
+
+.reunion-description {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+```
+
+### **5. LAYOUT RESPONSIVO**
+
+```css
+.reunions-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+@media (max-width: 768px) {
+  .reunions-container {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  
+  .reunion-card {
+    padding: 20px;
+  }
+  
+  .reunion-time {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+```
+
+### **6. IMPLEMENTAÇÃO COMPLETA**
+
+**PASSOS:**
+
+1. **CONECTAR** à mesma fonte de dados do "Calendário Completo"
+2. **SUBSTITUIR** seção com erro pela nova interface
+3. **EXTRAIR** eventos com todas as informações
+4. **IMPLEMENTAR** design com cards bonitos
+5. **ADICIONAR** botões funcionais para Google Meet
+6. **TESTAR** responsividade e interações
+
+### **7. RESULTADO ESPERADO**
+
+```
+📅 Calendário de Reuniões
+┌─────────────────────────────────────┐
+│ 🟢 Reunião Ellen Viana         Ativo │
+│ 📅 15 de janeiro de 2024            │
+│ ⏰ 12:00 - 13:00                    │
+│ 👥 2 participantes                  │
+│ [📹 Entrar na Reunião]              │
+└─────────────────────────────────────┘
+
+┌─────────────────────────────────────┐
+│ 🟢 Reunião Davi               Ativo │  
+│ 📅 15 de janeiro de 2024            │
+│ ⏰ 14:30 - 15:30                    │
+│ 👥 1 participante                   │
+│ [➕ Criar Google Meet]              │
+└─────────────────────────────────────┘
+```
+
+**FUNCIONALIDADES:**
+- ✅ Design bonito com gradientes
+- ✅ Cards responsivos
+- ✅ Botões funcionais para Google Meet
+- ✅ Informações completas das reuniões
+- ✅ Status visual (ativo/finalizado)
+- ✅ Hover effects e animações
+
+**Por favor, implemente esta solução usando os dados do Google Calendar que já funciona perfeitamente!**
+
+---
+
+**Este prompt vai criar exatamente o que você quer: uma seção bonita de reuniões usando os dados que já funcionam!** 🚀
